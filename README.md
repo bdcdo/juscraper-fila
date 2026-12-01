@@ -10,7 +10,7 @@ Endereço: https://brunodcdo.com.br/juscraper-fila/
 - `coleta.js`: busca na API REST do GitHub tudo o que está aberto e tudo o que fechou desde `desde`. Roda no navegador e no Actions.
 - `app.js`, `index.html`, `estilo.css`: a página.
 - `scripts/retrato.mjs`: gera `dados/retrato.json`, o último retrato, que a página mostra se a API falhar.
-- `.github/workflows/publicar.yml`: a cada push na `main` e a cada meia hora, gera o retrato e publica no GitHub Pages.
+- `.github/workflows/publicar.yml`: a cada push na `main` e uma vez por dia, às 6h, gera o retrato e publica no GitHub Pages.
 
 A página sincroniza sozinha ao abrir, ao voltar à janela depois de dez minutos e no botão Sincronizar. Sem login, a API do GitHub aceita 60 consultas por hora por IP; cada sincronização gasta umas três.
 
