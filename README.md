@@ -1,2 +1,30 @@
-# juscraper-fila
-Quadro da fila de PRs e issues do juscraper
+# juscraper: fila de PRs
+
+Quadro da fila de PRs e issues do [jtrecenti/juscraper](https://github.com/jtrecenti/juscraper), com o plano de trabalho, o cronograma e o saldo de issues abertas.
+
+Endereço: https://brunodcdo.com.br/juscraper-fila/
+
+## Como funciona
+
+- `plano.json`: o plano. Fases, itens na ordem de trabalho (`ordem: null` = sai junto com o item de cima), cronograma por dia útil e o saldo previsto. É o arquivo que se edita no dia a dia.
+- `coleta.js`: busca na API REST do GitHub tudo o que está aberto e tudo o que fechou desde `desde`. Roda no navegador e no Actions.
+- `app.js`, `index.html`, `estilo.css`: a página.
+- `scripts/retrato.mjs`: gera `dados/retrato.json`, o último retrato, que a página mostra se a API falhar.
+- `.github/workflows/publicar.yml`: a cada push na `main` e a cada meia hora, gera o retrato e publica no GitHub Pages.
+
+A página sincroniza sozinha ao abrir, ao voltar à janela depois de dez minutos e no botão Sincronizar. Sem login, a API do GitHub aceita 60 consultas por hora por IP; cada sincronização gasta umas três.
+
+## Rodar localmente
+
+```sh
+npm run dev   # gera o retrato e serve em http://localhost:8000
+```
+
+Com `GH_TOKEN=$(gh auth token)` na frente, o retrato usa o limite autenticado da API.
+
+## Regras da contagem
+
+- Item do plano que fecha (PR mergeado ou fechado, issue concluída ou não planejada) conta para o plano.
+- PR mergeado ou issue concluída fora do plano, depois de `corte`, conta como extra.
+- O saldo é o número de issues abertas no fim de cada dia, em horário de Brasília.
+- A meta do dia vem de `saldo_previsto` no cronograma; depois do último dia, cai uma issue por dia útil.
