@@ -11,6 +11,7 @@ Endereço: https://brunodcdo.com.br/juscraper-fila/
 - `app.js`, `index.html`, `estilo.css`: a página.
 - `scripts/retrato.mjs`: gera `dados/retrato.json`, o último retrato, que a página mostra se a API falhar.
 - `.github/workflows/publicar.yml`: a cada push na `main` e uma vez por dia, às 6h, gera o retrato e publica no GitHub Pages.
+- `skills/pendencias-em-sessoes/`: cópia da skill que transforma pendências e a fila de issues em sessões do T3, usada para tocar esta fila. A versão em uso fica em `~/.claude/skills/pendencias-em-sessoes`; esta cópia não se atualiza sozinha.
 
 A página sincroniza sozinha ao abrir, ao voltar à janela depois de dez minutos e no botão Sincronizar. Sem login, a API do GitHub aceita 60 consultas por hora por IP; cada sincronização gasta umas três.
 
