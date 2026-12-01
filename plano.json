@@ -23,7 +23,7 @@
     {"ordem":14,"fase":"Meta normal","n":387,"tipo":"pr","autor":"bdcdo","tags":["fecha #286","rascunho","rebase"],"fazer":"Rebase na main, sair de rascunho e retomar as decisões do comentário de 15/11"},
     {"ordem":null,"fase":"Meta normal","n":286,"tipo":"issue","autor":"bdcdo","tags":["fecha com a #387"],"fazer":"Sai junto com o merge da #387"},
     {"ordem":15,"fase":"Meta normal","n":386,"tipo":"pr","autor":"bdcdo","tags":["avança #365","rascunho","rebase"],"fazer":"Rebase, sair de rascunho e merge; a #365 segue como frente maior de autenticação"},
-    {"ordem":16,"fase":"Meta normal","n":191,"tipo":"issue","autor":"bdcdo","tags":["fechamento rápido"],"fazer":"Intercalada em 04/12, durante a limpeza da #697, para cobrir a meta do dia"},
+    {"ordem":16,"fase":"Meta normal","n":191,"tipo":"issue","autor":"bdcdo","tags":["fechamento rápido"],"fazer":"Intercalada em 02/12, junto da limpeza das PRs pequenas, para cobrir a meta do dia"},
     {"ordem":17,"fase":"Meta normal","n":401,"tipo":"issue","autor":"bdcdo","tags":["fechamento rápido"],"fazer":"Tornar o lint obrigatório no ruleset, com o Julio"},
     {"ordem":18,"fase":"Meta normal","n":700,"tipo":"issue","autor":"bdcdo","tags":["infra","esforço M"],"fazer":"Afinar o escopo e enxugar o que deixou a instalação pesada"},
     {"ordem":19,"fase":"Meta normal","n":480,"tipo":"issue","autor":"bdcdo","tags":["bug","esforço M"],"fazer":"Reproduzir o endpoint e corrigir ou documentar a quebra da API anônima"},
@@ -60,13 +60,13 @@
     {"dia":"2026-11-27","titulo":"Revisão e merge da #715 (vihumelo), que fecha a #713 (LuizPF42)","nota":"Fila externa. Se ainda houver tempo, começa o PR de docs da #69.","itens":[715,713],"regra":"todos","saldo_previsto":36},
     {"dia":"2026-11-30","titulo":"PR de docs com a resposta já dada na #69 (DeLuca92)","nota":"Fila externa. Fecha a #69.","itens":[69],"regra":"todos","saldo_previsto":35},
     {"dia":"2026-12-01","titulo":"Implementar a #714 (LuizPF42): inteiro teor do TJSP com casChecked=true","nota":"Fila externa, esforço M. Se transbordar, o fechamento conta em 02/12.","itens":[714],"regra":"todos","saldo_previsto":34},
-    {"dia":"2026-12-02","titulo":"Início da limpeza: merge das PRs pequenas #699, #693, #708 e #665","nota":"Esses PRs não fecham issue; o saldo fica em 34. A #687 saiu do cronograma e foi para o fim da fila.","itens":[699,693,708,665],"regra":"todos","saldo_previsto":34},
-    {"dia":"2026-12-03","titulo":"Pilha STM na ordem #702, #705, #706","nota":"A #705 avança a #226 sem fechá-la. Platô em 34.","itens":[702,705,706],"regra":"todos","saldo_previsto":34},
-    {"dia":"2026-12-04","titulo":"Rebase e merge da #697, com a #191 intercalada para cobrir a meta do dia","nota":"A #697 tem conflito. A #191 é o fechamento rápido.","itens":[697,191],"regra":"todos","saldo_previsto":33},
-    {"dia":"2026-12-07","titulo":"Revisão e merge da #655 (TRF1 na API JSON)","nota":"A maior PR (71 arquivos); não fecha issue. Encerra as continuações.","itens":[655],"regra":"todos","saldo_previsto":33},
-    {"dia":"2026-12-08","titulo":"Rebase da #387, que fecha a #286, e abertura da #9 (tiagoft)","nota":"Início da meta normal. A #9 não fecha num dia; o fechamento do dia é a #286.","itens":[387,286],"regra":"todos","saldo_previsto":32},
-    {"dia":"2026-12-09","titulo":"Seguir a #9 e um fechamento da fila normal (#401 ou #700)","nota":"Basta um dos dois sair.","itens":[401,700],"regra":"algum","saldo_previsto":31},
-    {"dia":"2026-12-10","titulo":"Fechar o que ainda estiver aberto entre a #401 e a #700","nota":"Fila normal. Se as duas saíram em 09/12, adiantar a #480.","itens":[401,700],"regra":"todos","saldo_previsto":30},
-    {"dia":"2026-12-11","titulo":"#480: reproduzir o endpoint e corrigir ou documentar a quebra da API anônima","nota":"Fila normal, esforço M. Se transbordar, o fechamento conta em 14/12.","itens":[480],"regra":"todos","saldo_previsto":29}
+    {"dia":"2026-12-02","titulo":"Limpeza: merge das PRs pequenas #699, #693, #708 e #665, com a #191 intercalada","nota":"As PRs não fecham issue; a #191 é o fechamento do dia.","itens":[699,693,708,665,191],"regra":"todos","saldo_previsto":33},
+    {"dia":"2026-12-03","titulo":"Pilha STM na ordem #702, #705, #706, com a #401 intercalada","nota":"A #705 avança a #226 sem fechá-la; a #401 é o fechamento do dia.","itens":[702,705,706,401],"regra":"todos","saldo_previsto":32},
+    {"dia":"2026-12-04","titulo":"Rebase e merge da #697, com a #700 intercalada","nota":"A #697 tem conflito. A #700 (esforço M) é o fechamento do dia.","itens":[697,700],"regra":"todos","saldo_previsto":31},
+    {"dia":"2026-12-07","titulo":"Revisão e merge da #655 (TRF1 na API JSON), com a #480 intercalada","nota":"A maior PR (71 arquivos); encerra as continuações. A #480 é o fechamento do dia.","itens":[655,480],"regra":"todos","saldo_previsto":30},
+    {"dia":"2026-12-08","titulo":"Rebase da #387, que fecha a #286, e abertura da #9 (tiagoft)","nota":"Início da meta normal. A #9 não fecha num dia; o fechamento do dia é a #286.","itens":[387,286],"regra":"todos","saldo_previsto":29},
+    {"dia":"2026-12-09","titulo":"Seguir a #9 e fechar a #416","nota":"A #416 distingue captura real de fixture inventado.","itens":[416],"regra":"todos","saldo_previsto":28},
+    {"dia":"2026-12-10","titulo":"Seguir a #9 e fechar a #350","nota":"Nova medição sem carga concorrente, ou registrar o que não dá para saber.","itens":[350],"regra":"todos","saldo_previsto":27},
+    {"dia":"2026-12-11","titulo":"Concluir a #9 (tiagoft)","nota":"Frente maior, aberta em 08/12. Depois daqui, a meta cai uma issue por dia útil até zerar.","itens":[9],"regra":"todos","saldo_previsto":26}
   ]
 }
