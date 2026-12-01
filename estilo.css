@@ -119,6 +119,8 @@ tr.out .ti,tr.out .nx{color:var(--faint)}
 .days td.d{width:92px;white-space:nowrap}
 .days td.d b{display:block;font-weight:650;color:var(--ink)}
 .days td.d span{font-size:.8125rem;color:var(--muted)}
+.who{display:inline-flex;align-items:center;font-size:.75rem;font-weight:600;color:var(--done);background:var(--done-bg);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.days td.d .who{display:table;margin-top:4px;color:var(--done)}
 .days tr.is-today td{background:color-mix(in srgb,var(--done-bg) 70%,transparent)}
 .days td.s{width:120px}
 
@@ -139,7 +141,7 @@ tr.out .ti,tr.out .nx{color:var(--faint)}
 .big strong{font-size:1.75rem;font-weight:750;letter-spacing:-.01em;line-height:1.1}
 .big span{color:var(--muted);font-size:.875rem}
 .fig{position:relative;height:210px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.ckey{display:flex;gap:14px;font-size:.75rem;color:var(--muted);margin-top:8px}
+.ckey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.75rem;color:var(--muted);margin-top:8px}
 .ckey i{display:inline-block;width:16px;border-top:2.5px solid var(--done);vertical-align:middle;margin-inline-end:6px}
 .ckey i.p{border-top:1.5px dashed var(--faint)}
 .ckey i.w{border:0;width:10px;height:10px;background:var(--sunk);vertical-align:-1px}
@@ -170,3 +172,4 @@ footer p{max-width:90ch}
  .ph{grid-template-columns:96px minmax(0,1fr) 40px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:2s!important}}
+.ckey span{white-space:nowrap}

@@ -16,7 +16,7 @@ const PLANO=P.itens.map(i=>[i.ordem??'',i.fase,i.n,i.autor,i.tags.join('|'),i.fa
 const FASES=P.fases;
 const ORDEM=PLANO.map(p=>[p[1],p[2]]);
 // [dia, trabalho, nota, itens, 'todos'|'algum', saldo previsto]
-const CRONO=P.cronograma.map(c=>[c.dia,c.titulo,c.nota,c.itens,c.regra,c.saldo_previsto]);
+const CRONO=P.cronograma.map(c=>[c.dia,c.titulo,c.nota,c.itens,c.regra,c.saldo_previsto,c.responsavel]);
 const PROJ=Object.fromEntries([[DESDE,SALDO0],...CRONO.map(c=>[c[0],c[5]])]);
 
 const dkey=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:TZ});
@@ -71,6 +71,16 @@ function saldoEm(k){
 // depois do último dia do cronograma, a meta cai uma issue por dia útil até zerar
 const ULT=CRONO[CRONO.length-1][0];
 const ZERO=(()=>{let d=ULT,v=PROJ[ULT];while(v>0){d=addDay(d,1);if(util(d))v--}return d})();
+// responsável do dia: o do cronograma, se houver; senão o revezamento por dia útil a partir de revezamento.inicio
+const REV=P.revezamento;
+function resp(k){
+  const c=CRONO.find(x=>x[0]===k);if(c&&c[6])return c[6];
+  if(!REV||!util(k))return '';
+  if(k<REV.inicio)return REV.antes||'';
+  let i=0;for(let d=REV.inicio;d<k;d=addDay(d,1))if(util(d))i++;
+  return REV.ordem[i%REV.ordem.length];
+}
+const quem=k=>{const r=resp(k);return r?'<span class="who">'+esc(r)+'</span>':''};
 const diaFeito=c=>c[4]==='algum'?c[3].some(n=>saiu(M.get(n))):c[3].every(n=>saiu(M.get(n)));
 
 function calcula(){
@@ -110,9 +120,9 @@ function hoje(R){
   let c=CRONO.find(x=>x[0]===R.hk),rot='Hoje';
   if(!c){c=CRONO.find(x=>x[0]>R.hk);rot=c?'Próximo dia de trabalho':''}
   const atras=CRONO.filter(x=>x[0]<R.hk&&!diaFeito(x));
-  if(!c){$('#hoje').innerHTML='<div class="when">Cronograma de '+fmtD(CRONO[0][0])+' a '+fmtD(CRONO[CRONO.length-1][0])+'</div><h2>O cronograma acabou</h2><p class="note">Siga pela Fila: o próximo item aberto está no topo. A meta cai uma issue por dia útil até zerar em '+fmtD(ZERO)+'.</p>';return}
+  if(!c){$('#hoje').innerHTML='<div class="when">Cronograma de '+fmtD(CRONO[0][0])+' a '+fmtD(CRONO[CRONO.length-1][0])+'</div>'+(resp(R.hk)?'<div class="when"><span>Hoje</span>'+quem(R.hk)+'</div>':'')+'<h2>O cronograma acabou</h2><p class="note">Siga pela Fila: o próximo item aberto está no topo. A meta cai uma issue por dia útil até zerar em '+fmtD(ZERO)+', com o revezamento seguindo dia a dia.</p>';return}
   const feito=diaFeito(c);
-  $('#hoje').innerHTML='<div class="when"><span>'+rot+', '+esc(wd(c[0]))+' '+fmtD(c[0])+'</span>'+(feito?'<span class="st done">'+IC.idone+'Feito'+(c[0]>R.hk?' antes do prazo':'')+'</span>':'')+'</div><h2>'+esc(c[1])+'</h2><p class="note">'+esc(c[2])+'</p><div class="chips">'+c[3].map(n=>chip(M.get(n),n,true)).join('')+'</div>'+
+  $('#hoje').innerHTML='<div class="when"><span>'+rot+', '+esc(wd(c[0]))+' '+fmtD(c[0])+'</span>'+quem(c[0])+(feito?'<span class="st done">'+IC.idone+'Feito'+(c[0]>R.hk?' antes do prazo':'')+'</span>':'')+'</div><h2>'+esc(c[1])+'</h2><p class="note">'+esc(c[2])+'</p><div class="chips">'+c[3].map(n=>chip(M.get(n),n,true)).join('')+'</div>'+
     (feito&&rot==='Hoje'?'':'')+
     (atras.length?'<div class="late-list">Atrasado: '+atras.map(x=>fmtD(x[0])+' ('+x[3].filter(n=>!saiu(M.get(n))).map(n=>'#'+n).join(', ')+')').join('; ')+'</div>':'');
 }
@@ -136,11 +146,11 @@ function fila(){
 function syncSeg(){document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===st.f)));try{localStorage.setItem('jsq-f',st.f)}catch(e){}}
 
 function crono(R){
-  $('#cronoNota').textContent='Depois de '+fmtD(ULT)+', a meta cai uma issue por dia útil e zera em '+fmtD(ZERO)+'.';
+  $('#cronoNota').textContent='Depois de '+fmtD(ULT)+', a meta cai uma issue por dia útil e zera em '+fmtD(ZERO)+'.'+(REV?' O responsável alterna a cada dia útil entre '+REV.ordem.join(' e ')+'.':'');
   $('#tbCrono tbody').innerHTML=CRONO.map(c=>{
     const ok=diaFeito(c),k=c[0];
     const s=ok?'<span class="st done">'+IC.idone+'Feito</span>':k<R.hk?'<span class="st late">Atrasado</span>':k===R.hk?'<span class="st open">Hoje</span>':'<span class="st plain">Previsto</span>';
-    return '<tr class="'+(k===R.hk?'is-today':'')+'"><td class="d"><b>'+fmtD(k)+'</b><span>'+esc(wd(k))+'</span></td><td class="t"><div class="ti">'+esc(c[1])+'</div><div class="nx">'+esc(c[2])+'</div><div class="chips" style="margin-top:8px">'+c[3].map(n=>chip(M.get(n),n,true)).join('')+'</div></td><td class="a">'+c[5]+' issues</td><td class="s">'+s+'</td></tr>';
+    return '<tr class="'+(k===R.hk?'is-today':'')+'"><td class="d"><b>'+fmtD(k)+'</b><span>'+esc(wd(k))+'</span>'+quem(k)+'</td><td class="t"><div class="ti">'+esc(c[1])+'</div><div class="nx">'+esc(c[2])+'</div><div class="chips" style="margin-top:8px">'+c[3].map(n=>chip(M.get(n),n,true)).join('')+'</div></td><td class="a">'+c[5]+' issues</td><td class="s">'+s+'</td></tr>';
   }).join('');
 }
 
@@ -179,7 +189,7 @@ function draw(){
   dias.forEach((d,i)=>{if(!util(d))g+='<rect x="'+x(i)+'" y="'+T+'" width="'+cw+'" height="'+ph+'" fill="var(--sunk)"/>'});
   for(let v=lo;v<=hi;v+=(hi-lo>12?4:2))g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--faint)">'+v+'</text>';
   const passo=Math.max(3,Math.ceil(n*34/pw));
-  dias.forEach((d,i)=>{if(d===hk||(i%passo===0&&Math.abs(i-dias.indexOf(hk))>1))g+='<text x="'+(x(i)+cw/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" fill="'+(d===hk?'var(--ink)':'var(--faint)')+'"'+(d===hk?' font-weight="650"':'')+'>'+fmtD(d)+'</text>'});
+  dias.forEach((d,i)=>{if(d===hk||(i%passo===0&&Math.abs(i-dias.indexOf(hk))>=passo))g+='<text x="'+(x(i)+cw/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" fill="'+(d===hk?'var(--ink)':'var(--faint)')+'"'+(d===hk?' font-weight="650"':'')+'>'+fmtD(d)+'</text>'});
   const step=arr=>arr.map((v,i)=>(i?'H'+x(i)+'V'+y(v):'M'+x(0)+','+y(v))).join('')+'H'+x(arr.length);
   g+='<path d="'+step(proj)+'" fill="none" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="4 4"/>';
   if(real.length){g+='<path d="'+step(real)+'" fill="none" stroke="var(--done)" stroke-width="2.5" stroke-linejoin="round"/>';const i=real.length-1;g+='<circle cx="'+(x(i)+cw)+'" cy="'+y(real[i])+'" r="4" fill="var(--done)" stroke="var(--surface)" stroke-width="2"/>'}

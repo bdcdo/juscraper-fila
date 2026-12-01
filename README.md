@@ -28,4 +28,5 @@ Com `GH_TOKEN=$(gh auth token)` na frente, o retrato usa o limite autenticado da
 - Item do plano que fecha (PR mergeado ou fechado, issue concluída ou não planejada) conta para o plano.
 - PR mergeado ou issue concluída fora do plano, depois de `corte`, conta como extra.
 - O saldo é o número de issues abertas no fim de cada dia, em horário de Brasília.
+- O responsável do dia vem de `revezamento` no `plano.json`: antes de `inicio`, é `antes`; a partir dele, alterna a cada dia útil na ordem de `ordem`. Um dia do cronograma pode fixar outro com `responsavel`. Itens ligados (PR e a issue que ele fecha, PRs da mesma pilha, frente que dura vários dias) ficam com a mesma pessoa.
 - A meta do dia vem de `saldo_previsto` no cronograma; depois do último dia, cai uma issue por dia útil até zerar. Dia útil é de segunda a sexta, fora os feriados listados em `feriados` no `plano.json`.
