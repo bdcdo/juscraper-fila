@@ -4,6 +4,7 @@
   "corte": "2026-11-26T16:00:00Z",
   "desde": "2026-11-26",
   "saldo_inicial": 37,
+  "feriados": {"2026-12-25":"Natal","2027-01-01":"Confraternização Universal","2027-01-25":"Aniversário de São Paulo","2027-02-08":"Carnaval","2027-02-09":"Carnaval","2027-04-02":"Sexta-feira Santa","2027-04-21":"Tiradentes"},
   "fases": ["Externa","Limpeza","Meta normal","Fila seguinte","Acompanhamento"],
   "itens": [
     {"ordem":1,"fase":"Externa","n":715,"tipo":"pr","autor":"vihumelo","tags":["externo","fecha #713","fechamento rápido","pronto pra merge"],"fazer":"Revisão breve e merge; fecha a issue do LuizPF42"},
