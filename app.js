@@ -66,6 +66,9 @@ function saldoEm(k){
   let n=0;for(const it of S.itens){if(it.t!=='issue')continue;if(!(Date.parse(it.c)<=lim))continue;if(it.s==='open'||!(Date.parse(it.x)<=lim))n++}
   return n;
 }
+// depois do último dia do cronograma, a meta cai uma issue por dia útil até zerar
+const ULT=CRONO[CRONO.length-1][0];
+const ZERO=(()=>{let d=ULT,v=PROJ[ULT];while(v>0){d=addDay(d,1);if(util(d))v--}return d})();
 const diaFeito=c=>c[4]==='algum'?c[3].some(n=>saiu(M.get(n))):c[3].every(n=>saiu(M.get(n)));
 
 function calcula(){
@@ -105,7 +108,7 @@ function hoje(R){
   let c=CRONO.find(x=>x[0]===R.hk),rot='Hoje';
   if(!c){c=CRONO.find(x=>x[0]>R.hk);rot=c?'Próximo dia de trabalho':''}
   const atras=CRONO.filter(x=>x[0]<R.hk&&!diaFeito(x));
-  if(!c){$('#hoje').innerHTML='<div class="when">Cronograma de '+fmtD(CRONO[0][0])+' a '+fmtD(CRONO[CRONO.length-1][0])+'</div><h2>O cronograma acabou</h2><p class="note">Siga pela Fila: o próximo item aberto está no topo.</p>';return}
+  if(!c){$('#hoje').innerHTML='<div class="when">Cronograma de '+fmtD(CRONO[0][0])+' a '+fmtD(CRONO[CRONO.length-1][0])+'</div><h2>O cronograma acabou</h2><p class="note">Siga pela Fila: o próximo item aberto está no topo. A meta cai uma issue por dia útil até zerar em '+fmtD(ZERO)+'.</p>';return}
   const feito=diaFeito(c);
   $('#hoje').innerHTML='<div class="when"><span>'+rot+', '+esc(wd(c[0]))+' '+fmtD(c[0])+'</span>'+(feito?'<span class="st done">'+IC.idone+'Feito'+(c[0]>R.hk?' antes do prazo':'')+'</span>':'')+'</div><h2>'+esc(c[1])+'</h2><p class="note">'+esc(c[2])+'</p><div class="chips">'+c[3].map(n=>chip(M.get(n),n,true)).join('')+'</div>'+
     (feito&&rot==='Hoje'?'':'')+
@@ -131,6 +134,7 @@ function fila(){
 function syncSeg(){document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===st.f)));try{localStorage.setItem('jsq-f',st.f)}catch(e){}}
 
 function crono(R){
+  $('#cronoNota').textContent='Depois de '+fmtD(ULT)+', a meta cai uma issue por dia útil e zera em '+fmtD(ZERO)+'.';
   $('#tbCrono tbody').innerHTML=CRONO.map(c=>{
     const ok=diaFeito(c),k=c[0];
     const s=ok?'<span class="st done">'+IC.idone+'Feito</span>':k<R.hk?'<span class="st late">Atrasado</span>':k===R.hk?'<span class="st open">Hoje</span>':'<span class="st plain">Previsto</span>';
@@ -163,7 +167,7 @@ const svg=$('#chart');
 function draw(){
   if(!S)return;
   const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
-  const hk=hojeK();let fim=CRONO[CRONO.length-1][0];if(hk>fim)fim=addDay(hk,2);
+  const hk=hojeK();let fim=ZERO;if(hk>fim)fim=addDay(hk,2);
   const dias=[];for(let d=DESDE;d<=fim;d=addDay(d,1))dias.push(d);
   const real=dias.filter(d=>d<=hk).map(d=>saldoEm(d)),proj=dias.map(projetado);
   const all=[...real,...proj];let lo=Math.min(...all)-2,hi=Math.max(...all)+2;lo=Math.max(0,Math.floor(lo/2)*2);hi=Math.ceil(hi/2)*2;
@@ -172,7 +176,7 @@ function draw(){
   let g='';
   dias.forEach((d,i)=>{if(!util(d))g+='<rect x="'+x(i)+'" y="'+T+'" width="'+cw+'" height="'+ph+'" fill="var(--sunk)"/>'});
   for(let v=lo;v<=hi;v+=(hi-lo>12?4:2))g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--faint)">'+v+'</text>';
-  const passo=W<300?4:3;
+  const passo=Math.max(3,Math.ceil(n*34/pw));
   dias.forEach((d,i)=>{if(d===hk||(i%passo===0&&Math.abs(i-dias.indexOf(hk))>1))g+='<text x="'+(x(i)+cw/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" fill="'+(d===hk?'var(--ink)':'var(--faint)')+'"'+(d===hk?' font-weight="650"':'')+'>'+fmtD(d)+'</text>'});
   const step=arr=>arr.map((v,i)=>(i?'H'+x(i)+'V'+y(v):'M'+x(0)+','+y(v))).join('')+'H'+x(arr.length);
   g+='<path d="'+step(proj)+'" fill="none" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="4 4"/>';
