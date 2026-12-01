@@ -1,0 +1,9 @@
+{
+  "name": "juscraper-fila",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "retrato": "node scripts/retrato.mjs",
+    "dev": "node scripts/retrato.mjs && python3 -m http.server 8000"
+  }
+}
