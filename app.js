@@ -22,7 +22,9 @@ const PROJ=Object.fromEntries([[DESDE,SALDO0],...CRONO.map(c=>[c[0],c[5]])]);
 const dkey=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:TZ});
 const hojeK=()=>dkey(Date.now());
 const addDay=(k,n)=>{const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
-const util=k=>{const w=new Date(k+'T12:00:00Z').getUTCDay();return w>0&&w<6};
+const FERIADOS=P.feriados||{};
+// dia útil: segunda a sexta, fora dos feriados do plano.json
+const util=k=>{const w=new Date(k+'T12:00:00Z').getUTCDay();return w>0&&w<6&&!FERIADOS[k]};
 const fmtT=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleTimeString('pt-BR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'})};
 const fmtDT=iso=>{const d=new Date(iso);if(isNaN(d))return '';return dkey(d)===hojeK()?'hoje, '+fmtT(iso):d.toLocaleString('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
 const fmtD=k=>k.slice(8,10)+'/'+k.slice(5,7);
