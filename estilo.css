@@ -12,6 +12,7 @@
 --open:light-dark(#1a7f45,#4cc583);--open-bg:light-dark(#e6f4ec,#173025);
 --late:light-dark(#b8432a,#ff8f75);--late-bg:light-dark(#fbeae5,#3a1d17);
 --gray:light-dark(#6b6780,#8f8aa5);
+--p2:light-dark(#9a5b00,#f0b45c);--p2-bg:light-dark(#fbf0df,#33250f);
 --r:10px;--rs:6px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -120,7 +121,9 @@ tr.out .ti,tr.out .nx{color:var(--faint)}
 .days td.d b{display:block;font-weight:650;color:var(--ink)}
 .days td.d span{font-size:.8125rem;color:var(--muted)}
 .who{display:inline-flex;align-items:center;font-size:.75rem;font-weight:600;color:var(--done);background:var(--done-bg);border-radius:999px;padding:1px 8px;white-space:nowrap}
-.days td.d .who{display:table;margin-top:4px;color:var(--done)}
+.who.p2{color:var(--p2);background:var(--p2-bg)}
+.days td.d .who{display:table;margin-top:4px}
+.nobody{font-size:.75rem;color:var(--faint)}
 .days tr.is-today td{background:color-mix(in srgb,var(--done-bg) 70%,transparent)}
 .days td.s{width:120px}
 

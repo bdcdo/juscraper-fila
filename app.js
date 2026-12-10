@@ -13,6 +13,10 @@ const BASE=new Set(P.itens.map(i=>i.n));
 const TOTAL=BASE.size;
 // [ordem, fase, número, autor, tags, o que fazer]; ordem vazia = sai junto com o item de cima
 const PLANO=P.itens.map(i=>[i.ordem??'',i.fase,i.n,i.autor,i.tags.join('|'),i.fazer]);
+// nomes de quem toca a fila, na ordem do plano.json (a ordem define a cor)
+const PESSOAS=P.pessoas||{};
+const LOGINS=Object.keys(PESSOAS);
+const nome=l=>PESSOAS[l]||l;
 const FASES=P.fases;
 const ORDEM=PLANO.map(p=>[p[1],p[2]]);
 // [dia, trabalho, nota, itens, 'todos'|'algum', saldo previsto]
@@ -80,7 +84,12 @@ function resp(k){
   let i=0;for(let d=REV.inicio;d<k;d=addDay(d,1))if(util(d))i++;
   return REV.ordem[i%REV.ordem.length];
 }
-const quem=k=>{const r=resp(k);return r?'<span class="who">'+esc(r)+'</span>':''};
+const pill=l=>l?'<span class="who p'+(LOGINS.indexOf(l)+1)+'">'+esc(nome(l))+'</span>':'';
+const quem=k=>pill(resp(k));
+// dono do item: o responsavel do plano.json; senão, quem tem o primeiro dia do cronograma com o item
+const DONO=new Map();
+for(const i of P.itens){if(i.responsavel){DONO.set(i.n,i.responsavel);continue}const c=CRONO.find(x=>x[3].includes(i.n));if(c&&resp(c[0]))DONO.set(i.n,resp(c[0]))}
+const dono=n=>DONO.get(n)||'';
 const diaFeito=c=>c[4]==='algum'?c[3].some(n=>saiu(M.get(n))):c[3].every(n=>saiu(M.get(n)));
 
 function calcula(){
@@ -99,7 +108,7 @@ function render(){
   const t=dif>0?(dif===1?'Uma issue':ext(dif,true).replace(/^./,c=>c.toUpperCase())+' issues')+' à frente da meta':dif<0?(-dif===1?'Uma issue':ext(-dif,true).replace(/^./,c=>c.toUpperCase())+' issues')+' atrás da meta':'No ritmo da meta';
   $('#manchete').textContent=t;
   const prox=PLANO.find(p=>p[0]!==''&&!saiu(M.get(p[2])));
-  $('#resumo').innerHTML='Saldo de <b>'+R.saldo+'</b> issues abertas para uma meta de <b>'+R.proj+'</b> hoje. Do plano saíram <b>'+R.feitos+' de '+TOTAL+'</b> itens, e mais <b>'+R.ext.length+'</b> '+(R.ext.length===1?'extra':'extras')+' fora dele.'+(prox?' Próximo da fila: <b>#'+prox[2]+'</b>, de '+esc(prox[3])+'.':'');
+  $('#resumo').innerHTML='Saldo de <b>'+R.saldo+'</b> issues abertas para uma meta de <b>'+R.proj+'</b> hoje. Do plano saíram <b>'+R.feitos+' de '+TOTAL+'</b> itens, e mais <b>'+R.ext.length+'</b> '+(R.ext.length===1?'extra':'extras')+' fora dele.'+(prox?' Próximo da fila: <b>#'+prox[2]+'</b>'+(dono(prox[2])?' ('+esc(nome(dono(prox[2])))+')':'')+'.':'')+(LOGINS.length?' Abertos por responsável: '+LOGINS.map(l=>esc(nome(l))+' <b>'+PLANO.filter(p=>dono(p[2])===l&&!saiu(M.get(p[2]))).length+'</b>').join(', ')+'.':'');
   ticks(R);hoje(R);fila();crono(R);fora(R);rail(R);draw();
   $('#c-fila').textContent=PLANO.filter(p=>!saiu(M.get(p[2]))).length;
   $('#c-crono').textContent=CRONO.filter(c=>!diaFeito(c)).length;
@@ -127,26 +136,26 @@ function hoje(R){
     (atras.length?'<div class="late-list">Atrasado: '+atras.map(x=>fmtD(x[0])+' ('+x[3].filter(n=>!saiu(M.get(n))).map(n=>'#'+n).join(', ')+')').join('; ')+'</div>':'');
 }
 
-const st={f:'abertos',q:''};
-try{const s=localStorage.getItem('jsq-f');if(['abertos','todos','sairam'].includes(s))st.f=s}catch(e){}
+const st={f:'abertos',p:'',q:''};
+try{const s=localStorage.getItem('jsq-f');if(['abertos','todos','sairam'].includes(s))st.f=s;const p=localStorage.getItem('jsq-p');if(p===''||LOGINS.includes(p))st.p=p}catch(e){}
 function fila(){
   const q=st.q;let h='',vis=0;
   for(const f of FASES){
     const xs=PLANO.filter(p=>p[1]===f);
-    const ys=xs.filter(p=>{const it=M.get(p[2]);const s=saiu(it);if(st.f==='abertos'&&s)return false;if(st.f==='sairam'&&!s)return false;return !q||('#'+p[2]+' '+p[3]+' '+p[4]+' '+p[5]+' '+(it?.ti||'')).toLowerCase().includes(q)});
+    const ys=xs.filter(p=>{const it=M.get(p[2]);const s=saiu(it);if(st.f==='abertos'&&s)return false;if(st.f==='sairam'&&!s)return false;if(st.p&&dono(p[2])!==st.p)return false;return !q||('#'+p[2]+' '+p[3]+' '+nome(dono(p[2]))+' '+p[4]+' '+p[5]+' '+(it?.ti||'')).toLowerCase().includes(q)});
     if(!ys.length)continue;vis+=ys.length;
     h+='<tr class="grp"><td colspan="5">'+esc(f)+'<span>'+xs.filter(p=>saiu(M.get(p[2]))).length+' de '+xs.length+' saíram</span></td></tr>';
     h+=ys.map(p=>{const it=M.get(p[2]);const t=it?.t||tipoDe(p[2]);
-      return '<tr class="'+(saiu(it)?'out':'')+'"><td class="o">'+p[0]+'</td><td class="n"><a href="'+link(t,p[2])+'" target="_blank" rel="noopener">#'+p[2]+'</a></td><td class="t"><div class="ti">'+esc(it?.ti||'(título aparece ao sincronizar)')+'</div><div class="nx">'+esc(p[5])+'</div><div class="tags">'+p[4].split('|').map(g=>'<span class="tag'+(g==='externo'?' ext':'')+'">'+esc(g)+'</span>').join('')+'</div></td><td class="a">'+esc(p[3])+'</td><td class="s">'+chip(it,p[2],false)+'</td></tr>'}).join('');
+      return '<tr class="'+(saiu(it)?'out':'')+'"><td class="o">'+p[0]+'</td><td class="n"><a href="'+link(t,p[2])+'" target="_blank" rel="noopener">#'+p[2]+'</a></td><td class="t"><div class="ti">'+esc(it?.ti||'(título aparece ao sincronizar)')+'</div><div class="nx">'+esc(p[5])+'</div><div class="tags">'+p[4].split('|').map(g=>'<span class="tag'+(g==='externo'?' ext':'')+'">'+esc(g)+'</span>').join('')+'</div></td><td class="a">'+(pill(dono(p[2]))||'<span class="nobody">sem responsável</span>')+'</td><td class="s">'+chip(it,p[2],false)+'</td></tr>'}).join('');
   }
   const vazio=st.f==='abertos'&&!q?'Nada aberto na fila do plano. Todos os '+TOTAL+' itens saíram.':'Nenhum item da fila bate com esse filtro.';
   $('#tbFila tbody').innerHTML=vis?h:'<tr><td colspan="5"><div class="empty">'+esc(vazio)+'<br><button type="button" id="limpa">Mostrar todos</button></div></td></tr>';
-  const lb=$('#limpa');if(lb)lb.addEventListener('click',()=>{st.f='todos';st.q='';$('#q').value='';syncSeg();fila()});
+  const lb=$('#limpa');if(lb)lb.addEventListener('click',()=>{st.f='todos';st.p='';st.q='';$('#q').value='';syncSeg();fila()});
 }
-function syncSeg(){document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===st.f)));try{localStorage.setItem('jsq-f',st.f)}catch(e){}}
+function syncSeg(){document.querySelectorAll('.seg button[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===st.f)));document.querySelectorAll('.seg button[data-p]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===st.p)));try{localStorage.setItem('jsq-f',st.f);localStorage.setItem('jsq-p',st.p)}catch(e){}}
 
 function crono(R){
-  $('#cronoNota').textContent='Depois de '+fmtD(ULT)+', a meta cai uma issue por dia útil e zera em '+fmtD(ZERO)+'.'+(REV?' O responsável alterna a cada dia útil entre '+REV.ordem.join(' e ')+'.':'');
+  $('#cronoNota').textContent='Depois de '+fmtD(ULT)+', a meta cai uma issue por dia útil e zera em '+fmtD(ZERO)+'.'+(REV?' O responsável alterna a cada dia útil entre '+REV.ordem.map(nome).join(' e ')+' a partir de '+fmtD(REV.inicio)+(REV.antes?'; antes disso, '+nome(REV.antes):'')+'.':'');
   $('#tbCrono tbody').innerHTML=CRONO.map(c=>{
     const ok=diaFeito(c),k=c[0];
     const s=ok?'<span class="st done">'+IC.idone+'Feito</span>':k<R.hk?'<span class="st late">Atrasado</span>':k===R.hk?'<span class="st open">Hoje</span>':'<span class="st plain">Previsto</span>';
@@ -203,8 +212,10 @@ const TABS=['fila','crono','fora'];
 function abre(id,foco){TABS.forEach(t=>{const on=t===id;const b=$('#t-'+t);b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;$('#v-'+t).hidden=!on});if(foco)$('#t-'+id).focus();try{localStorage.setItem('jsq-tab',id)}catch(e){}}
 TABS.forEach((t,i)=>{const b=$('#t-'+t);b.addEventListener('click',()=>abre(t));b.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();abre(TABS[(i+(e.key==='ArrowRight'?1:2))%3],true)}})});
 try{const t=localStorage.getItem('jsq-tab');if(TABS.includes(t))abre(t)}catch(e){}
+$('#segP').innerHTML='<button type="button" data-p="">Todos</button>'+LOGINS.map(l=>'<button type="button" data-p="'+esc(l)+'">'+esc(nome(l))+'</button>').join('');
+if(!LOGINS.length)$('#segP').hidden=true;
 syncSeg();
-document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{st.f=b.dataset.f;syncSeg();fila()}));
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.f!=null)st.f=b.dataset.f;else st.p=b.dataset.p;syncSeg();fila()}));
 let tq;$('#q').addEventListener('input',e=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value.trim().toLowerCase();fila()},120)});
 
 /* dados */
