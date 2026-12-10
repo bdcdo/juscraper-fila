@@ -123,7 +123,6 @@ tr.out .ti,tr.out .nx{color:var(--faint)}
 .who{display:inline-flex;align-items:center;font-size:.75rem;font-weight:600;color:var(--done);background:var(--done-bg);border-radius:999px;padding:1px 8px;white-space:nowrap}
 .who.p2{color:var(--p2);background:var(--p2-bg)}
 .days td.d .who{display:table;margin-top:4px}
-td.a .by{font-size:.75rem;color:var(--faint);margin-top:4px;white-space:normal}
 .nobody{font-size:.75rem;color:var(--faint)}
 .days tr.is-today td{background:color-mix(in srgb,var(--done-bg) 70%,transparent)}
 .days td.s{width:120px}

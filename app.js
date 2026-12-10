@@ -146,7 +146,7 @@ function fila(){
     if(!ys.length)continue;vis+=ys.length;
     h+='<tr class="grp"><td colspan="5">'+esc(f)+'<span>'+xs.filter(p=>saiu(M.get(p[2]))).length+' de '+xs.length+' saíram</span></td></tr>';
     h+=ys.map(p=>{const it=M.get(p[2]);const t=it?.t||tipoDe(p[2]);
-      return '<tr class="'+(saiu(it)?'out':'')+'"><td class="o">'+p[0]+'</td><td class="n"><a href="'+link(t,p[2])+'" target="_blank" rel="noopener">#'+p[2]+'</a></td><td class="t"><div class="ti">'+esc(it?.ti||'(título aparece ao sincronizar)')+'</div><div class="nx">'+esc(p[5])+'</div><div class="tags">'+p[4].split('|').map(g=>'<span class="tag'+(g==='externo'?' ext':'')+'">'+esc(g)+'</span>').join('')+'</div></td><td class="a">'+(pill(dono(p[2]))||'<span class="nobody">sem responsável</span>')+'<div class="by">aberto por '+esc(p[3])+'</div></td><td class="s">'+chip(it,p[2],false)+'</td></tr>'}).join('');
+      return '<tr class="'+(saiu(it)?'out':'')+'"><td class="o">'+p[0]+'</td><td class="n"><a href="'+link(t,p[2])+'" target="_blank" rel="noopener">#'+p[2]+'</a></td><td class="t"><div class="ti">'+esc(it?.ti||'(título aparece ao sincronizar)')+'</div><div class="nx">'+esc(p[5])+'</div><div class="tags">'+p[4].split('|').map(g=>'<span class="tag'+(g==='externo'?' ext':'')+'">'+esc(g)+'</span>').join('')+'</div></td><td class="a">'+(pill(dono(p[2]))||'<span class="nobody">sem responsável</span>')+'</td><td class="s">'+chip(it,p[2],false)+'</td></tr>'}).join('');
   }
   const vazio=st.f==='abertos'&&!q?'Nada aberto na fila do plano. Todos os '+TOTAL+' itens saíram.':'Nenhum item da fila bate com esse filtro.';
   $('#tbFila tbody').innerHTML=vis?h:'<tr><td colspan="5"><div class="empty">'+esc(vazio)+'<br><button type="button" id="limpa">Mostrar todos</button></div></td></tr>';
